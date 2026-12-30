@@ -45,6 +45,11 @@ internal static class ReflectionExtensions
     return true;
   }
 
+  internal static bool IsAssignableTo(this Type t, Type other)
+  {
+    return other.IsAssignableFrom(t);
+  }
+
   /// <summary>
   /// Attempt to find a constructor and invoke it..
   /// </summary>
@@ -223,5 +228,21 @@ internal static class ReflectionExtensions
       return false;
     }
     return !member.IsStaticMember() && member.IsPublicMember();
+  }
+
+  /// <summary>
+  /// Get the short name of a type, before the generic args
+  /// </summary>
+  /// <param name="type"></param>
+  /// <returns></returns>
+  public static string ShortName(this Type type)
+  {
+    string typeName = type.Name;
+    var tickI = typeName.IndexOf('`');
+    if (tickI < 0)
+    {
+      return typeName;
+    }
+    return typeName.Substring(0, tickI);
   }
 }

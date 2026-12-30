@@ -50,4 +50,21 @@ internal static class SetExtensions
     result = default!;
     return false;
   }
+
+  public static T MinBy<T>(this IEnumerable<T> values, Func<T, int> extractor)
+  {
+    var smallest = default(T);
+
+    int? min = null;
+    foreach (var value in values)
+    {
+      var minVal = extractor(value);
+      if (min == null || minVal < min)
+      {
+        min = minVal;
+        smallest = value;
+      }
+    }
+    return smallest!;
+  }
 }

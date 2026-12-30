@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>13.0</LangVersion>
     <AssemblyName>RonCS</AssemblyName>
     <PackageId>RonCS</PackageId>
     <Version>0.1.4</Version>

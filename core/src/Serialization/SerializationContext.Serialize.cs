@@ -168,19 +168,19 @@ public partial class SerializationContext
 
     if (source is double d)
     {
-      return Enumerable
+      return SetExtensions
         .MinBy([d.ToString(), Solve(d.ToString("e"))], x => x.NotNull().Length)
         .NotNull();
     }
     if (source is float f)
     {
-      return Enumerable
+      return SetExtensions
         .MinBy([f.ToString(), Solve(f.ToString("e"))], x => x.NotNull().Length)
         .NotNull();
     }
     if (source is decimal dec)
     {
-      return Enumerable
+      return SetExtensions
         .MinBy([dec.ToString(), Solve(dec.ToString("e"))], x => x.NotNull().Length)
         .NotNull();
     }

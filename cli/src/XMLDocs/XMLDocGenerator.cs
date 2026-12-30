@@ -178,7 +178,7 @@ internal class SignatureVisitor(
   {
     var info = member.Info;
     var xmlEl = XElement(member);
-    if (member.Info is ConstructorInfo constructor)
+    if (member.Info is ConstructorInfo)
     {
       xmlEl.Add(
         new XAttribute(

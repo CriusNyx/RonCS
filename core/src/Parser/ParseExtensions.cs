@@ -58,6 +58,25 @@ internal static class ParseExtensions
       select start.ThenConcat(rest);
   }
 
+  internal static TextParser<IEnumerable<Source>> SeparatedByExactly<Source, Separator>(
+    this TextParser<Source> source,
+    TextParser<Separator> separator,
+    int count
+  )
+  {
+    if (count == 1)
+    {
+      return source.Select(x => new Source[] { x } as IEnumerable<Source>);
+    }
+    else
+    {
+      return from start in source
+        from sep in separator
+        from rest in source.SeparatedByExactly(separator, count - 1)
+        select start.ThenConcat(rest);
+    }
+  }
+
   /// <summary>
   /// Parse elements between before and after.
   /// </summary>
@@ -86,7 +105,10 @@ internal static class ParseExtensions
   /// <param name="self"></param>
   /// <param name="other"></param>
   /// <returns>The new composite parser.</returns>
-  internal static TextParser<Source> Between<Source, Other>(this TextParser<Source> self, TextParser<Other> other)
+  internal static TextParser<Source> Between<Source, Other>(
+    this TextParser<Source> self,
+    TextParser<Other> other
+  )
   {
     return self.Between(other, other);
   }
@@ -117,7 +139,8 @@ internal static class ParseExtensions
     where EnumType : struct, Enum
   {
     return Parse.OneOf(
-      Enum.GetValues<EnumType>()
+      Enum.GetValues(typeof(EnumType))
+        .Cast<EnumType>()
         .Select(value => Span.EqualTo(value.ToString()).Value(value).Try())
         .ToArray()
     );
@@ -154,6 +177,11 @@ internal static class ParseExtensions
     }
   }
 
+  // internal static TextParser<string> AsString(this TextParser<TextSpan> textParser)
+  // {
+  //   return textParser.Select(x => x.Source?.Substring(x.Position.Absolute, x.Length))!;
+  // }
+
   /// <summary>
   /// Parse multiple elements up to the provided value.
   /// </summary>
@@ -161,7 +189,10 @@ internal static class ParseExtensions
   /// <param name="source">The source parser.</param>
   /// <param name="value">The maximum number.</param>
   /// <returns></returns>
-  internal static TextParser<IEnumerable<Source>> UpTo<Source>(this TextParser<Source> source, int value)
+  internal static TextParser<IEnumerable<Source>> UpTo<Source>(
+    this TextParser<Source> source,
+    int value
+  )
   {
     if (value == 1)
     {
@@ -171,5 +202,22 @@ internal static class ParseExtensions
       return from self in source
         from other in source.UpTo(value - 1).OptionalOrDefault([])
         select self.ThenConcat(other);
+  }
+
+  internal static TextParser<IEnumerable<Source>> Exactly<Source>(
+    this TextParser<Source> source,
+    int value
+  )
+  {
+    if (value == 1)
+    {
+      return source.Select(x => new Source[] { x } as IEnumerable<Source>);
+    }
+    else
+    {
+      return from self in source
+        from other in source.Exactly(value - 1)
+        select self.ThenConcat(other);
+    }
   }
 }
